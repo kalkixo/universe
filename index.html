@@ -7,7 +7,7 @@
 :root{color-scheme:dark;--ink:#0B1020;--panel:#151C32;--text:#F4F6FB;--muted:#B7C0D8;--you:#FFB86B;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:inherit}html,body{height:100%;margin:0}
 body{background:var(--ink);color:var(--text);font:18px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;display:grid;grid-template:auto 1fr auto/1fr}
-header{display:flex;gap:8px;align-items:center;padding:8px 12px}
+header{flex-wrap:wrap;display:flex;gap:8px;align-items:center;padding:8px 12px}
 h1,h2{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;margin:0;line-height:1.15}
 h1{font-size:1.1rem;margin-right:auto}h2{font-size:1.7rem}
 button{font:inherit;font-size:1rem;min-width:44px;min-height:44px;padding:4px 14px;border-radius:22px;border:2px solid #46537d;background:var(--panel);color:var(--text);cursor:pointer}
@@ -19,10 +19,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 aside{background:var(--panel);padding:14px 16px;border-radius:20px 20px 0 0;max-height:46vh;overflow:auto}
 aside p{margin:.4em 0;max-width:60ch}.m{color:var(--muted);font-size:.95rem}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-input{width:100%;accent-color:var(--you);min-height:32px}
+input{font:inherit;font-size:1rem;width:170px;min-height:44px;border-radius:22px;border:2px solid #46537d;background:var(--panel);color:var(--text);padding:0 14px}
 @media(min-width:900px){body{grid-template:auto 1fr/1fr 380px}header{grid-column:1/-1}aside{max-height:none;border-radius:20px 0 0 0}}
 </style></head><body>
-<header><h1>Within & Beyond</h1><button id="home">Home</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></header>
+<header><h1>Within & Beyond</h1><input id="find" list="all" placeholder="Search: heart, Titan…" aria-label="Jump to"><datalist id="all"></datalist><button id="tour">Tour</button><button id="say">Read</button><button id="pause">Pause</button><button id="home">Home</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></header>
 <main><canvas id="c" tabindex="0" role="img"></canvas><div id="note" aria-live="polite"></div></main>
 <aside>
 <div aria-live="polite"><h2 id="n"></h2><p class="m" id="s"></p><p id="l"></p><p id="f"></p></div>
@@ -109,7 +109,7 @@ add("multi","Multiverse (an idea)",null,"A hypothesis: there might be other univ
 const PL=[["mercury","Mercury",4.9e6,"#b9b2a8","#4c4742"],["venus","Venus",1.21e7,"#ffe3a3","#9a6a2c"],["mars","Mars",6.8e6,"#ff9d73","#6e2814"],["jupiter","Jupiter",1.4e8,"#f0d2ae","#7a4a2c"],["saturn","Saturn",1.16e8,"#f7e6b5","#8a6a35"],["uranus","Uranus",5.1e7,"#c9f4f4","#2d7480"],["neptune","Neptune",4.9e7,"#8aa4ff","#182a6e"]];
 let T=0;
 function txt(s,a,b,size=34,col="#F4F6FB"){x.fillStyle=col;x.font="bold "+size+"px system-ui";x.textAlign="center";x.fillText(s,a,b)}
-function body(){x.globalAlpha*=.3;D.human();x.globalAlpha/=.3}
+let FIG=null;function body(){x.globalAlpha*=.3;(FIG||D.human)();x.globalAlpha/=.3}
 const liver=()=>{x.beginPath();x.moveTo(-300,-90);x.bezierCurveTo(-100,-250,260,-170,330,-60);x.bezierCurveTo(120,0,-60,70,-240,190);x.bezierCurveTo(-330,100,-340,0,-300,-90);x.fillStyle=rad(0,0,360,["#b5524a","#4a1712"],-120,-130);x.fill()};
 const tube=(p,w,a,b)=>{L(p,b,w);L(p,a,w*.55)};
 const coil=()=>{const p=[];for(let i=0;i<=140;i++)p.push([Math.sin(i*.55)*190+rnd(i)*30,-180+i*2.8+Math.cos(i*.9)*35]);tube(p,62,"#f2a79c","#b45f5c");tube([[-270,280],[-290,-250],[0,-290],[290,-250],[270,270],[60,330]],90,"#d98b72","#8c4636")};
@@ -119,7 +119,7 @@ function iss(r,planet){const a=(T*1.2)%TAU,front=Math.sin(a)>0;x.save();x.rotate
 const half=(from)=>{x.beginPath();x.ellipse(0,0,r,r*.35,0,from,from+Math.PI);x.strokeStyle="#ffffff66";x.lineWidth=2;x.stroke()};
 const craft=()=>{x.save();x.translate(-Math.cos(a)*r,Math.sin(a)*r*.35);const k=1+.3*Math.sin(a);x.scale(k,k);L([[-34,0],[34,0]],"#ddd",5);[-31,-19,19,31].forEach(q=>L([[q,-19],[q,19]],"#d9a640",8));E(0,0,9,9,"#fff");txt("ISS",0,-28,20);x.restore()};
 half(Math.PI);if(!front)craft();x.rotate(.4);planet();x.rotate(-.4);half(0);if(front)craft();x.restore()}
-const SP=i=>{const r=80+i*48,a=i*2.3+T*.5/Math.pow(i+1,1.2);return[Math.cos(a)*r,Math.sin(a)*r]};
+const SP=i=>{const r=80+i*48,a=i*2.3+T*1.3/Math.pow(i+1,1.1);return[Math.cos(a)*r,Math.sin(a)*r]};
 const MP=()=>[Math.cos(T*.2)*330,Math.sin(T*.2)*200];
 Object.assign(D,{
 organs(){body();x.save();x.translate(0,-10);[["brain",0,-270,.17],["lungs",0,-105,.3],["liver",-32,-25,.17],["stomach",40,-20,.13],["spleen",78,-35,.09],["pancreas",15,10,.13],["kidneys",0,30,.2],["gut",0,85,.22]].forEach(a=>{x.save();x.translate(a[1],a[2]);x.scale(a[3],a[3]);D[a[0]]();x.restore()});x.save();x.translate(15,-80);x.scale(.1,.1);D.heart();x.restore();x.restore()},
@@ -141,7 +141,7 @@ dna(){const pr={A:"T",T:"A",G:"C",C:"G"},col={A:"#5FE0B0",T:"#ff8fb1",G:"#FFB86B
 atom(){glow(0,0,480,"#B9A0FF44");for(let i=0;i<6;i++){const R=i<2?150:350,q=i<2?i*1.6:(i-2)*.79,a=T*(i<2?2.4:1.4)+i*1.9;x.save();x.rotate(q);x.beginPath();x.ellipse(0,0,R,R*.4,0,0,TAU);x.strokeStyle="#B9A0FF55";x.lineWidth=3;x.stroke();glow(Math.cos(a)*R,Math.sin(a)*R*.4,30,"#6FC3FFff");x.restore()}for(let i=0;i<12;i++){const a=i*2.4,d=Math.sqrt(i)*9;B(Math.cos(a)*d,Math.sin(a)*d,14,14,...(i%2?["#ffb39a","#8e2a1c"]:["#dfe6fb","#4a567e"]))}},
 heart:(o=>function(){const k=1+Math.pow(Math.max(0,Math.sin(T*7.5)),4)*.07;x.save();x.scale(k,k);o();x.restore()})(D.heart),
 earth(){iss(385,()=>globe(330,T*12))},
-moon(){cloud(300,500,1.4,"#ffffff88");iss(150,()=>globe(110,T*12));const[u,v]=MP();x.beginPath();x.ellipse(0,0,330,200,0,0,TAU);x.strokeStyle="#46537d";x.lineWidth=2;x.stroke();x.save();x.translate(u,v);x.scale(.1,.1);D.lune();x.restore()},
+moon(){cloud(300,500,1.4,"#ffffff88");iss(150,()=>globe(110,spin));const[u,v]=MP();x.beginPath();x.ellipse(0,0,330,200,0,0,TAU);x.strokeStyle="#46537d";x.lineWidth=2;x.stroke();x.save();x.translate(u,v);x.scale(.1,.1);D.lune();x.restore()},
 lune(){B(0,0,380,380,"#e8e6e0","#3f3d3a");clip(380,380,()=>{cloud(14,340,80,"#6d6a6455");for(let i=0;i<120;i++){const a=rnd(i)*760-380,b=rnd(i+9)*760-380,r=Math.pow(rnd(i+3),4)*55+6;E(a,b,r,r,"#55524d66");E(a+r*.15,b+r*.15,r*.75,r*.75,"#c9c6bf88")}})},
 solar(){cloud(400,500,1.3,"#ffffff77");const col=[PL[0],PL[1],["","","","#7fc4ff","#12427a"],...PL.slice(2)];col.forEach((c,i)=>{x.beginPath();x.arc(0,0,80+i*48,0,TAU);x.strokeStyle="#5a6a9e66";x.lineWidth=1.5;x.stroke();const[u,v]=SP(i),r=i==4?24:i==5?20:i>5?14:11;B(u,v,r,r,c[3],c[4]);txt(c[1]||"Earth",u,v+r+20,18)});glow(0,0,70,"#ffb84dff");B(0,0,34,34,"#fffbe0","#ff9a1f")},
 sun(){glow(0,0,500,"#ff9a1fcc");B(0,0,360,360,"#fff2a8","#e25b05");clip(360,360,()=>{for(let i=0;i<900;i++){const a=rnd(i)*TAU+T*.03,d=Math.sqrt(rnd(i+1))*360;E(Math.cos(a)*d,Math.sin(a)*d,9,9,i%2?"#fff0a055":"#c9430055")}cloud(7,230,16,"#6b2400")})},
@@ -182,19 +182,19 @@ function phos(u,v,o3,o5,k){const P=at_("P",u,v);if(o3!=null)bd(o3,P,"p");bd(P,o5
 const s1=sugar(a1,1),s2=sugar(g1,1),s3=sugar(t1,-1),s4=sugar(c1,-1);
 phos(-450,-430,null,s1.O5,1);phos(-428,-80,s1.O3,s2.O5,1);phos(428,-90,s4.O3,s3.O5,-1);phos(458,270,null,s4.O5,-1);
 const EC={C:"#6b7488",H:"#f4f6fb",O:"#e5484d",N:"#4f7cf0",P:"#ff9f1c"};
-function lab(t,u,v,a,b,size=24){if(a!=null){L([[u,v-8],[a,b]],"#F4F6FB99",2);E(a,b,5,5,"#fff")}x.font="bold "+size+"px system-ui";const w=x.measureText(t).width+14;x.fillStyle="#0B1020dd";x.fillRect(u-w/2,v-size,w,size*1.35);txt(t,u,v,size)}
+let labs0=0;function lab(t,u,v,a,b,size=24){if(labs0)return;if(a!=null){L([[u,v-8],[a,b]],"#F4F6FB99",2);E(a,b,5,5,"#fff")}x.font="bold "+size+"px system-ui";const w=x.measureText(t).width+14;x.fillStyle="#0B1020dd";x.fillRect(u-w/2,v-size,w,size*1.35);txt(t,u,v,size)}
 add("chem","DNA bonds",2e-9,"Two base pairs, drawn flat. Tap any atom.","A pairs with T by 2 hydrogen bonds. G pairs with C by 3. Orange marks N-glycosidic bonds, pink marks the phosphodiester links. Sugar and some end hydrogens are left out.","Chemical diagram","Measured");
 D.chem=()=>{bonds.forEach(([i,j,t])=>{const p=atoms[i],q=atoms[j],l=[[p.a,p.b],[q.a,q.b]];if(t=="h"){x.setLineDash([5,8]);L(l,"#5ff0ff",5);x.setLineDash([])}else if(t==2){const d=Math.hypot(q.a-p.a,q.b-p.b),u=(p.b-q.b)/d*5,v=(q.a-p.a)/d*5;[1,-1].forEach(k=>L([[p.a+k*u,p.b+k*v],[q.a+k*u,q.b+k*v]],"#dfe4f5",3))}else L(l,t=="g"?"#ffb000":t=="p"?"#ff5fa8":"#dfe4f5",t=="g"||t=="p"?10:4)});
 atoms.forEach(o=>{const r=o.e=="H"?9:o.e=="P"?20:14;E(o.a,o.b,r,r,EC[o.e]);txt(o.e,o.a,o.b+r*.4,r*1.15,o.e=="H"?"#0B1020":"#fff")});
 [["Adenine",-105,-300],["Thymine",105,-300],["Guanine",-105,385],["Cytosine",105,385]].forEach(v=>lab(...v));lab("2 hydrogen bonds",0,-200,0,-163);lab("3 hydrogen bonds",0,190,0,263);lab("N-glycosidic bond",-120,35,-205,115);lab("Phosphodiester bond",-260,-120,-418,-105);lab("Sugar",-330,-245,-295,-300);lab("Phosphate",-360,-470);lab("5′ → 3′ ↓",-300,450);lab("3′ ← 5′ ↑",300,450)};
-const EL={H:["Hydrogen",1,0,[1],1.1e-10],C:["Carbon",6,6,[2,4],1.5e-10],N:["Nitrogen",7,7,[2,5],1.4e-10],O:["Oxygen",8,8,[2,6],1.3e-10],P:["Phosphorus",15,16,[2,8,5],2e-10]};
-const ball=(i,n)=>[Math.cos(i*2.4)*Math.sqrt(i)*(n>20?62:78),Math.sin(i*2.4)*Math.sqrt(i)*(n>20?62:78)];
+const EL={H:["Hydrogen",1,0,[1],1.1e-10],C:["Carbon",6,6,[2,4],1.5e-10],N:["Nitrogen",7,7,[2,5],1.4e-10],O:["Oxygen",8,8,[2,6],1.3e-10],P:["Phosphorus",15,16,[2,8,5],2e-10],He:["Helium",2,2,[2],6e-11],Mg:["Magnesium",12,12,[2,8,2],3e-10],Si:["Silicon",14,14,[2,8,4],2.3e-10],Ca:["Calcium",20,20,[2,8,8,2],4e-10],Fe:["Iron",26,30,[2,8,14,2],2.5e-10]};Object.assign(EC,{He:"#c8b0ff",Mg:"#4fbf5a",Si:"#c8a060",Ca:"#7ad0a0",Fe:"#c06a3a"});
+const gapN=n=>Math.min(78,330/Math.sqrt(n)),ball=(i,n)=>[Math.cos(i*2.4)*Math.sqrt(i)*gapN(n),Math.sin(i*2.4)*Math.sqrt(i)*gapN(n)];
 for(const e in EL){const[name,Z,Nn,sh,size]=EL[e],n=Z+Nn,isP=i=>Math.floor((i+1)*Z/n)>Math.floor(i*Z/n);
 add("at"+e,name+" atom",size,Z+" proton"+(Z>1?"s":"")+" and "+Z+" electron"+(Z>1?"s":"")+".","Electrons by shell: "+sh.join(", ")+". The nucleus is drawn far too big.","Model, not to scale","Model");
-D["at"+e]=()=>{glow(0,0,470,EC[e]+"44");sh.forEach((m,k)=>{const R=170+k*(sh.length>2?120:170);x.beginPath();x.arc(0,0,R,0,TAU);x.strokeStyle="#ffffff33";x.lineWidth=3;x.stroke();for(let j=0;j<m;j++){const a=j*TAU/m+T*(1.2-k*.3);glow(Math.cos(a)*R,Math.sin(a)*R,28,"#6FC3FFff")}});for(let i=0;i<n;i++){const[u,v]=n>1?ball(i,n):[0,0],r=n>1?14:30;B(u*.18,v*.18,r,r,...(isP(i)?["#ffb39a","#8e2a1c"]:["#dfe6fb","#4a567e"]))}lab(name,0,-440,null,null,44)};
+D["at"+e]=()=>{glow(0,0,470,EC[e]+"44");sh.forEach((m,k)=>{const R=160+k*Math.min(170,290/(sh.length-1||1));x.beginPath();x.arc(0,0,R,0,TAU);x.strokeStyle="#ffffff33";x.lineWidth=3;x.stroke();for(let j=0;j<m;j++){const a=j*TAU/m+T*(1.2-k*.3);glow(Math.cos(a)*R,Math.sin(a)*R,28,"#6FC3FFff")}});for(let i=0;i<n;i++){const[u,v]=n>1?ball(i,n):[0,0],r=n>1?14:30;B(u*.18,v*.18,r,r,...(isP(i)?["#ffb39a","#8e2a1c"]:["#dfe6fb","#4a567e"]))}lab(name,0,-440,null,null,44)};
 if(e=="H"){NEXT.atH=[["proton",0,0,50]];continue}
 add("nu"+e,name+" nucleus",n>20?7e-15:5.5e-15,Z+" protons and "+Nn+" neutrons.","Tap a proton (red, +) or a neutron (grey).","Model, colours added","Model");
-D["nu"+e]=()=>{const r=n>20?68:88;for(let i=n-1;i>=0;i--){const[u,v]=ball(i,n);B(u,v,r,r,...(isP(i)?["#ffb39a","#8e2a1c"]:["#dfe6fb","#4a567e"]));txt(isP(i)?"+":"n",u,v+14,40,"#fff")}};
+D["nu"+e]=()=>{const r=gapN(n)*1.15;for(let i=n-1;i>=0;i--){const[u,v]=ball(i,n);B(u,v,r,r,...(isP(i)?["#ffb39a","#8e2a1c"]:["#dfe6fb","#4a567e"]));txt(isP(i)?"+":"n",u,v+14,40,"#fff")}};
 NEXT["at"+e]=[["nu"+e,0,0,60]];NEXT["nu"+e]=[...Array(n).keys()].map(i=>[isP(i)?"proton":"neutron",...ball(i,n),n>20?55:70,i>1]);}
 function qk(t){const q=[[0,-170],[-160,120],[160,120]];q.forEach((a,i)=>L([a,q[(i+1)%3]],"#B9A0FF88",14));cloud(90,300,8,"#e8dcff77",3);q.forEach((a,i)=>{const col=t[i]=="u"?"#ff6b6b":"#6FC3FF";glow(...a,110,col+"aa");B(...a,58,58,"#fff",col);txt(t[i],a[0],a[1]+20,60,"#0B1020")})}
 D.quarks=()=>qk("uud");D.nquarks=()=>qk("udd");D.proton=()=>{glow(0,0,500,"#ff8a70aa");qk("uud")};D.neutron=()=>{glow(0,0,500,"#aab4d0aa");qk("udd")};
@@ -271,37 +271,233 @@ for(let i=0;i<34;i++){const a=i*2.4,d=150+Math.sqrt(i/34)*260,u=Math.cos(a)*d,v=
 B(0,0,160,145,"#fff0c0","#c89838");cloud(80,135,9,"#b8702c");L([[-440,200],[-200,130],[-150,230]],"#fff0c8",30);L([[120,-130],[300,-300]],"#d93a50",22);
 labs([["Islet of Langerhans",0,-200,0,-120],["Acini (make enzymes)",-200,-340,-190,-180],["Duct",-360,260,-320,165],["Capillary",340,-340,250,-250]])});
 [["heart","heartIn",0,60,150],["heartIn","tissue",150,90,30],["brain","brainIn",0,-30,150],["brainIn","neuron",-200,-180,40],["lungs","alveoli",-190,90,60],["alveoli","gcell",-150,-115,22],["kidneys","kidneyIn",-190,0,110],["kidneyIn","nephron",200,-130,45],["nephron","gcell",60,-185,28],["stomach","stomachIn",90,0,100],["stomachIn","gcell",0,-200,40],["gut","villi",0,20,70],["villi","gcell",-177,-20,25],["liver","lobule",-100,-40,80],["lobule","gcell",170,0,25],["spleen","spleenIn",0,0,100],["spleenIn","gcell",60,40,35],["pancreas","islet",0,20,70],["islet","gcell",0,0,35]].forEach(([a,...e])=>NEXT[a]=[e]);
+
+// cell organelles
+const bg=c=>B(0,0,430,400,c||"#f7c8d0","#a85c72");
+function org(k,name,m,fact,fn){inner(k,name,m,"Its job: "+fact,"Drawn much larger and simpler than in a real cell.",fn)}
+const sac=(y,w,c)=>L([[-w,y+40],[-w/2,y],[w/2,y],[w,y+40]],c,44);
+org("mito","Mitochondrion",2e-6,"releases usable energy from food.",()=>{B(0,0,400,220,"#ffb47a","#a84a20");E(0,0,355,180,"#ffe0b8");const p=[];for(let i=0;i<21;i++)p.push([-300+i*30,i%2?125:-125]);L(p,"#d9662a",22);labs([["Outer membrane",-230,-300,-260,-165],["Folded inner membrane",100,300,60,110],["Matrix",260,-290,210,-40]])});
+org("rer","Rough ER",3e-6,"folds and moves new proteins.",()=>{for(let i=0;i<6;i++){const y=-260+i*100;sac(y,330,"#7fa8f0");for(let j=0;j<22;j++)E(-270+j*26,y-22+Math.pow(Math.abs(j-10.5)/10.5,2)*30,11,11,"#3d1852")}labs([["Ribosomes",0,-370,-60,-285]])});
+org("ser","Smooth ER",3e-6,"makes fats and helps remove some harmful substances.",()=>{for(let i=0;i<7;i++){const p=[];for(let j=0;j<9;j++)p.push([-340+j*85,-260+i*85+Math.sin(j*2+i)*55]);L(p,"#5fd0c0",36);L(p,"#c8fff0",12)}});
+org("ribo","Ribosome",2.5e-8,"joins amino acids to build proteins.",()=>{B(0,-100,240,180,"#c9a8ff","#4a2d8a");B(0,150,280,110,"#9fc4ff","#24508a");L([[-430,70],[430,70]],"#ff8fb1",22);for(let i=0;i<9;i++)B(30+i*30,-270-i*16,24,24,"#ffe08a","#a8701c");labs([["Large subunit",-280,-260,-150,-160],["Small subunit",-260,340,-150,200],["Messenger RNA",300,-10,340,70],["New protein chain",200,-440,190,-360]])});
+org("golgi","Golgi apparatus",2e-6,"sorts, finishes and packs proteins.",()=>{for(let i=0;i<6;i++)sac(-200+i*80,320-Math.abs(i-2.5)*35,"#e8c060");for(let i=0;i<14;i++)B((i%2?1:-1)*(330+rnd(i)*70),rnd(i+3)*500-250,30,30,"#ffe8a0","#a8801c");labs([["Stacked sacs",0,-330,0,-200],["Vesicle",-330,330,-360,120]])});
+org("lyso","Lysosome",5e-7,"breaks down waste and worn-out parts.",()=>{B(0,0,330,330,"#ffd0e8","#9a3468");cloud(60,240,16,"#7a1a50");L([[-120,-60],[0,20],[110,-30]],"#f0c070",26);labs([["Digestive enzymes",0,-400,40,-150],["Waste being broken down",0,400,0,30]])});
+org("perox","Peroxisome",5e-7,"breaks down some fats and harmful chemicals.",()=>{B(0,0,310,310,"#d8f0a0","#5a7a24");x.fillStyle="#3f5a18";x.fillRect(-90,-90,180,180);for(let i=-80;i<90;i+=30)L([[i,-90],[i,90]],"#a8d060",9);labs([["Crystal of enzymes",0,230,0,80]])});
+org("centro","Centrosome",1e-6,"organises tubes that help a cell divide.",()=>{for(let i=0;i<9;i++){const a=i*.698,u=Math.cos(a)*150,v=Math.sin(a)*150;for(let j=0;j<3;j++)B(u-130+Math.cos(a+j*.5)*j*28,v+Math.sin(a+j*.5)*j*28,24,24,"#ffd36b","#8a5a10");B(230,-190+i*48,120,17,"#ffd36b","#8a5a10")}labs([["Two centrioles, at right angles",0,330]])});
+org("cytosk","Cytoskeleton",1e-5,"gives shape and provides tracks for transport.",()=>{bg("#2a3566");for(let i=0;i<40;i++){const a=i*2.4;L([[0,0],[Math.cos(a)*390,Math.sin(a)*360]],"#7fe0a0",i%2?9:3);L([[rnd(i)*600-300,rnd(i+1)*600-300],[rnd(i+2)*600-300,rnd(i+3)*600-300]],"#ff9f8f99",4)}labs([["Microtubules (thick)",-200,-380],["Actin filaments (thin)",200,400]])});
+org("vesicle","Vesicle",1e-7,"carries materials around the cell.",()=>{B(0,0,300,300,"#dff0ff","#4a78b0");E(0,0,240,240,"#c8e4ffcc");for(let i=0;i<30;i++){const a=i*2.4,d=Math.sqrt(i)*38;B(Math.cos(a)*d,Math.sin(a)*d,26,26,"#ffe08a","#a8701c")}labs([["Cargo",0,380,0,100],["Membrane",0,-360,0,-270]])});
+org("membrane","Cell membrane",8e-9,"controls what goes in and out.",()=>{for(let u=-420;u<=420;u+=56)for(const k of[-1,1]){L([[u-9,k*95],[u-9,k*15]],"#f0d070",8);L([[u+9,k*95],[u+9,k*15]],"#f0d070",8);B(u,k*120,27,27,"#ff9fa8","#8a2a40")}B(-140,0,80,170,"#9fc4ff","#24508a");E(-140,0,20,160,"#0B1020");labs([["Heads like water",180,-230,200,-130],["Tails avoid water",180,240,200,50],["Channel protein",-250,-290,-140,-160]])});
+org("chloro","Chloroplast",5e-6,"captures light to make sugar.",()=>{B(0,0,420,240,"#a8e860","#2f6a14");for(let i=-2;i<3;i++){for(let j=0;j<5;j++)E(i*140,-70+j*35,58,17,j%2?"#1f5a10":"#2f7a18");L([[i*140,0],[i*140+140,0]],"#1f5a10",8)}labs([["Grana (stacks)",-200,-330,-140,-70],["Stroma",260,320,210,100]])});
+org("vacuole","Vacuole",3e-5,"stores water and keeps the plant cell firm.",()=>{B(0,0,360,330,"#e8fbff","#5a9ec0");cloud(25,250,14,"#c87ad066")});
+org("wall","Cell wall",2e-7,"supports and protects the plant cell.",()=>{for(let i=0;i<12;i++){L([[-440,-330+i*60],[440,-290+i*60]],"#a8d878",16);L([[-330+i*60,-440],[-290+i*60,440]],"#6a9a40",12)}labs([["Cellulose fibres",0,-20]])});
+org("nucleolus","Nucleolus",1.5e-6,"makes parts of ribosomes.",()=>{B(0,0,330,300,"#b070c0","#3d1852");cloud(300,260,9,"#2a0f3c");cloud(70,200,12,"#e8b0ff99",5)});
+NEXT.gcell=[["nucleus",-20,0,105],["nucleolus",10,-20,28],["membrane",0,-335,38],["mito",-250,-120,55],["rer",130,0,45],["ser",170,190,45],["ribo",40,190,24],["golgi",-180,160,55],["lyso",-290,50,32],["perox",260,-140,30],["centro",-60,-190,32],["vesicle",300,60,26],["cytosk",-100,260,35]];
+D.gcell=()=>{B(0,0,400,360,"#f7b9c4","#9a4560");E(0,0,375,335,"#e58ba055");for(let i=0;i<14;i++)L([[-60,-190],[Math.cos(i*.45)*340,Math.sin(i*.45)*300]],"#ffffff22",3);B(-20,0,120,110,"#b98ad6","#44205e");E(10,-20,28,26,"#2a0f3c");NEXT.gcell.slice(2).forEach(([k,a,b,r])=>{x.save();x.translate(a,b);x.scale(r/420,r/420);PL2[k]();x.restore()})};
+const PL2={};NEXT.gcell.slice(2).forEach(([k])=>{const o=D[k];PL2[k]=()=>{const keep=labs0;labs0=1;o();labs0=keep}});
+NEXT.pcell=[["dna",-220,-20,55],["chloro",320,0,50],["vacuole",70,0,150],["wall",-405,0,30]];
+// more body parts
+inner("skin","Skin",.003,"Your protective outer layer.","The top layer is made of dead, tough cells.",()=>{[["#e8c0a0",-260,40],["#d89878",-220,90],["#e8a8a0",-130,330],["#f6d880",200,180]].forEach(([c,y,h])=>{x.fillStyle=c;x.fillRect(-300,y,600,h)});L([[-90,-390],[-100,-200],[-130,120]],"#4a2a1a",16);E(-132,130,32,42,"#8a4a3a");B(-55,-30,35,50,"#ffe8a0","#b08020");L([[-100,-60],[-190,-180]],"#a83a40",14);const p=[];for(let i=0;i<60;i++)p.push([130+Math.cos(i)*45,90+Math.sin(i*1.7)*45]);L(p,"#7fb8e8",9);L([[130,90],[110,-90],[140,-260]],"#7fb8e8",9);L([[-300,160],[0,130],[300,170]],"#d93a50",12);L([[-300,190],[0,165],[300,200]],"#4f74d8",12);labs([["Hair",30,-390,-92,-340],["Epidermis",370,-240,290,-240],["Dermis",380,30,290,30],["Fat layer",370,300,290,290],["Sweat gland",260,90,165,90],["Oil gland",100,-30,-45,-30],["Hair muscle",-350,-130,-170,-155]])});
+inner("eye","Eye",.024,"It turns light into nerve signals.","The lens helps focus light on the retina.",()=>{B(20,0,330,330,"#fff","#b8b0a8");E(20,0,295,295,"#c8603a");E(20,0,275,275,"#fbe8d8");B(-290,0,70,150,"#dff4ff","#88b8d8");L([[-235,-170],[-235,-50]],"#3a8a70",30);L([[-235,50],[-235,170]],"#3a8a70",30);B(-190,0,55,115,"#fffbe0","#c8b868");L([[340,40],[460,90]],"#f0d880",65);E(292,0,14,30,"#a83a20");labs([["Cornea",-370,-250,-340,-90],["Iris",-230,-330,-235,-160],["Pupil",-390,100,-240,0],["Lens",-120,380,-190,100],["Retina",260,-330,210,-195],["Fovea",170,60,285,0],["Optic nerve",370,250,420,80],["Vitreous gel",60,-70]])});
+inner("ear","Ear",.06,"It hears and helps you balance.","The three smallest bones in your body are in here.",()=>{P2([[-430,-300],[-250,-260],[-230,-40],[-230,90],[-280,300],[-430,240]],"#e8a888","#8a5038");L([[-240,20],[-20,20]],"#c87868",70);L([[-15,-60],[5,90]],"#f0d0e0",14);L([[5,0],[50,-70],[100,-40],[130,10]],"#fff0d0",30);for(let i=0;i<3;i++){x.beginPath();x.arc(190+i*25,-110-i*20,75,0,TAU);x.strokeStyle="#c8a0e0";x.lineWidth=20;x.stroke()}const p=[];for(let i=0;i<70;i++){const a=i*.22,r=120-i*1.5;p.push([250+Math.cos(a)*r,90+Math.sin(a)*r])}L(p,"#8fd0c0",32);L([[60,60],[180,320]],"#c87868",30);labs([["Outer ear",-330,-370,-330,-280],["Ear canal",-200,-130,-140,20],["Eardrum",-90,160,0,60],["Tiny bones",-20,-200,60,-55],["Balance canals",250,-300,230,-200],["Cochlea",370,240,300,150],["Tube to throat",-10,370,150,270]])});
+inner("throat","Nose, mouth and throat",.25,"For breathing, tasting, eating and speaking.","The epiglottis helps keep food out of your airway. The face is on the left.",()=>{P2([[-120,-420],[280,-330],[280,200],[180,430],[-60,430],[-100,220],[-280,150],[-260,0],[-360,-40],[-200,-220]],"#e8b090","#8a5038");L([[-280,-60],[-80,-100],[60,-80],[80,100],[80,420]],"#5a1a28",48);L([[-230,60],[-30,30],[60,90]],"#5a1a28",30);P2([[-220,110],[-100,45],[30,80],[20,170],[-90,140]],"#e0606c");L([[0,200],[-20,430]],"#f0d8c8",45);L([[80,190],[20,170]],"#8fdc6a",18);labs([["Nasal cavity",-360,-190,-150,-85],["Palate",300,-30,-40,0],["Tongue",-370,230,-120,100],["Epiglottis",320,120,50,180],["Voice box",-300,340,-10,240],["Food pipe",340,330,80,350]])});
+inner("bladder","Bladder",.1,"It stores urine.","It stretches as it fills.",()=>{L([[-280,-420],[-110,-80]],"#e8d090",34);L([[280,-420],[110,-80]],"#e8d090",34);B(0,40,270,250,"#f0a898","#8a3a3a");E(0,40,210,190,"#f4e080");L([[0,270],[0,430]],"#c87868",50);labs([["Ureter",-370,-300,-240,-330],["Muscle wall",320,-120,230,-40],["Urine",0,40],["Urethra",150,400,20,380]])});
+inner("glands","Hormone glands",1.5,"Glands send chemical messages in the blood.","Ovaries and testes are glands too.",()=>{body();[["Pituitary",0,-270,-300,-330],["Pineal",15,-305,300,-370],["Thyroid",0,-170,300,-220],["Thymus",0,-110,-300,-150],["Adrenals",-40,-10,-320,-20],["Pancreas",15,20,300,20]].forEach(([n,a,b,u,v])=>{B(a,b,20,16,"#ffe08a","#a8701c");lab(n,u,v,a,b,30)})});
+inner("lymph","Lymph and immune system",1.5,"It drains fluid and helps fight germs.","Lymph nodes can swell when you are ill.",()=>{body();L([[0,100],[-20,-150],[50,-170]],"#8fdc6a",9);for(const k of[-1,1]){L([[0,60],[k*60,150],[k*68,380]],"#8fdc6a",6);L([[0,-140],[k*90,-110],[k*170,60]],"#8fdc6a",6);[[35,-190],[90,-100],[55,130],[20,30]].forEach(([a,b])=>B(k*a,b,13,17,"#c8ffa0","#3a7a20"))}B(55,-40,22,32,"#c870a0","#4a1540");labs([["Tonsils",-260,-250,-25,-220],["Thymus",280,-210,0,-120],["Spleen",300,-40,70,-40],["Lymph nodes",-300,100,-60,135],["Bone marrow",290,300,68,300]])});
+inner("muscles","Muscles",1.7,"Muscles pull on bones to move you.","The main front muscles are shown.",()=>{body();const m=(a,b,rx,ry,r=0)=>{B(a,b,rx,ry,"#e8707a","#7a2030",r);for(let i=-1;i<2;i++)L([[a+i*rx*.4,b-ry*.7],[a+i*rx*.3,b+ry*.7]],"#ffc0c055",3)};for(const k of[-1,1]){m(k*48,-110,48,34);m(k*105,-125,30,40,k*-.6);m(k*135,-55,22,52,k*-.6);m(k*168,40,19,60,k*-.3);for(let i=0;i<3;i++)m(k*22,-40+i*45,21,20);m(k*60,0,15,75,k*.1);m(k*58,200,36,100,k*-.08);m(k*68,335,22,62)}labs([["Deltoid",-300,-180,-110,-130],["Pectorals",300,-150,60,-110],["Biceps",-320,-60,-140,-55],["Abdominals",300,0,25,0],["Quadriceps",-300,200,-70,200],["Calf",300,330,75,335]])});
+inner("bones","Skull, spine and ribs",.8,"They protect your brain, spinal cord and chest.","Most people have 7 neck, 12 chest and 5 lower back vertebrae.",()=>{const c="#eee6d2";B(0,-330,110,110,"#fff8e6","#a89c80");E(-38,-320,27,30,"#222");E(38,-320,27,30,"#222");L([[-65,-240],[0,-200],[65,-240]],c,26);for(let i=0;i<24;i++){const y=-190+i*22;B(0,y,i<7?22:i<19?29:38,9,"#fff8e6","#a89c80");if(i>6&&i<19){const w=110+Math.sin((i-6)/13*3.1)*120;for(const k of[-1,1])L([[k*25,y],[k*w,y+20],[k*55,y+55]],c,9)}}P2([[-110,340],[0,370],[110,340],[60,430],[-60,430]],c);labs([["Skull",-270,-370,-100,-340],["Jaw",260,-250,55,-230],["Neck vertebrae",-300,-160,-20,-130],["Ribs",350,0,220,0],["Lower back vertebrae",-310,250,-35,260],["Sacrum",270,390,40,370]])});
+inner("repro","Reproductive system",.2,"These organs let adults have babies.","This is a health-class topic. You may want to look at it with a grown-up.",()=>{[[-200,"#c86a90","Female"],[200,"#5a90c8","Male"]].forEach(([u,c,n])=>{B(u,0,150,150,c,"#222a44");lab(n+" organs",u,10,null,null,32)})});
+inner("female","Female reproductive organs",.15,"Ovaries release eggs. A baby can grow in the uterus.","An egg carries 23 chromosomes. Front view, inside the lower tummy.",()=>{for(const k of[-1,1]){L([[k*80,-120],[k*230,-200],[k*330,-90]],"#e8808c",30);for(let i=0;i<5;i++)L([[k*330,-90],[k*(290+i*22),-20]],"#e8808c",9);B(k*250,0,58,42,"#ffe0d0","#b07060")}P2([[-130,-160],[0,-190],[130,-160],[55,100],[-55,100]],"#d86a78","#7a2840",9);P2([[-50,-120],[50,-120],[0,60]],"#5a1a30");L([[0,100],[0,160]],"#b85060",70);L([[0,175],[0,330]],"#e8909a",75);labs([["Fallopian tube",-300,-280,-220,-195],["Ovary",-320,100,-250,20],["Uterus",250,-300,60,-160],["Lining",290,130,20,-40],["Cervix",-220,220,-30,135],["Vagina",220,300,30,270]])});
+inner("male","Male reproductive organs",.2,"Testes make sperm and hormones.","A sperm cell carries 23 chromosomes. Simplified front view.",()=>{B(0,-230,140,120,"#f4e080","#a89030");B(0,-70,75,55,"#e8a070","#8a4a30");L([[0,-110],[0,400]],"#c87868",24);for(const k of[-1,1]){B(k*130,-130,35,80,"#c8d870","#607020",k*.6);L([[k*190,230],[k*260,0],[k*200,-220],[k*90,-150],[0,-80]],"#f0d0a0",18);B(k*170,270,70,95,"#f0c8c0","#8a5058");L([[k*210,190],[k*245,260],[k*200,350]],"#d8a050",26)}labs([["Bladder",0,-400,0,-330],["Seminal vesicle",-310,-130,-140,-130],["Prostate",260,-40,60,-70],["Sperm duct",360,80,250,50],["Testis",-340,300,-190,280],["Epididymis",330,370,225,300],["Urethra",0,440]])});
+inner("more","Senses, glands and more",1.5,"Pick a part to explore.","These work together with the rest of your body.",()=>{});
+const MORE=["eye","ear","throat","bladder","glands","lymph"];
+D.more=()=>MORE.forEach((k,i)=>{const a=(i%3-1)*290,b=i<3?-160:170;E(a,b,135,135,"#151C32");x.save();x.translate(a,b);x.scale(.27,.27);const keep=labs0;labs0=1;D[k]();labs0=keep;x.restore()});
+NEXT.more=MORE.map((k,i)=>[k,(i%3-1)*290,i<3?-160:170,135]);
+NEXT.human=[...NEXT.human,["muscles",-65,240,40],["skin",65,240,40],["repro",0,125,36],["more",180,-240,55]];
+NEXT.skeleton=[["bones",0,-200,110],["gcell",63,250,20]];NEXT.repro=[["female",-200,0,150],["male",200,0,150]];
+NEXT.skin=[["gcell",150,-180,25]];
+
+// molecules and materials
+function mol(k,name,m,fact,at,bo,line="Tap an atom to go further."){add(k,name,m,line,fact,"Simplified model","Measured");
+const A=at.split(",").map(v=>{const[e,a,b]=v.trim().split(" ");return[e,+a,+b]}),R=A.length>20?30:44;
+D[k]=()=>{bo.split(" ").forEach(v=>{if(!v)return;const[i,j]=v.split("-");L([A[i].slice(1),A[j].slice(1)],"#dfe4f5",12)});A.forEach(([e,a,b])=>{const q=e=="H"?R*.65:R;B(a,b,q,q,"#fff",EC[e]);txt(e,a,b+q*.35,q,"#0B1020")})};
+const seen={};NEXT[k]=A.map(([e,a,b])=>{const h=!!seen[e];seen[e]=1;return["at"+e,a,b,R,h]})}
+mol("water","Water molecule",2.8e-10,"Two hydrogen atoms join one oxygen atom.","O 0 -40,H -200 110,H 200 110","0-1 0-2");
+mol("protein","Protein (small piece)",1e-9,"Proteins are long chains of amino acids. Some side atoms are left out.","N -420 40,C -290 -50,C -160 40,O -160 190,N -30 -50,C 100 40,C 230 -50,O 230 -200,O 360 40,H -30 -180","0-1 1-2 2-3 2-4 4-5 5-6 6-7 6-8 4-9");
+mol("lipid","Membrane fat molecule",2.5e-9,"A water-loving head and two oily tails, shortened here.","P -300 0,O -400 -80,O -400 80,O -210 -80,O -210 80,C -110 -80,C -110 80,C 0 -130,C 110 -80,C 220 -130,C 330 -80,C 0 130,C 110 80,C 220 130,C 330 80,H 420 -130,H 420 130","0-1 0-2 0-3 0-4 3-5 4-6 5-7 7-8 8-9 9-10 6-11 11-12 12-13 13-14 10-15 14-16");
+mol("sugar","Glucose (in cellulose)",1e-9,"Cellulose is a long chain of these sugar units.","O 120 -150,C 250 0,C 120 150,C -120 150,C -250 0,C -120 -150,C -200 -300,O -340 -340,O 390 0,O 190 290,O -190 290,O -390 0","0-1 1-2 2-3 3-4 4-5 5-0 5-6 6-7 1-8 2-9 3-10 4-11");
+mol("mineral","Bone mineral",1e-9,"Bone is stiffened by a calcium phosphate crystal. Only a fragment is shown.","P 0 0,O 0 -160,O 150 60,O -150 60,O 0 150,Ca -330 -90,Ca 330 -90,Ca 0 350","0-1 0-2 0-3 0-4");
+mol("rock","Rock mineral",6e-10,"Rocky layers are largely silicates, made of silicon, oxygen and metals.","Si 0 0,O 0 -190,O 180 70,O -180 70,O 30 180,Mg -370 -100,Mg 370 -100,Fe 0 370","0-1 0-2 0-3 0-4");
+mol("metal","Iron metal",1e-9,"Planet cores are mostly iron, mixed with nickel and lighter elements.",[...Array(16).keys()].map(i=>"Fe "+(-300+(i%4)*200)+" "+(-300+(i/4|0)*200)).join(","),"");
+mol("gas","Hydrogen and helium",1e-9,"Hydrogen travels in pairs. Helium stays single.","H -250 -150,H -150 -150,H 130 120,H 230 120,He 200 -180,He -200 170","0-1 2-3");
+mol("ices","Water, methane, ammonia",1e-9,"Deep inside ice giants these are hot, squeezed fluids, not solid ice.","O -260 -150,H -370 -70,H -150 -70,C 220 -150,H 220 -280,H 100 -90,H 340 -90,H 260 -40,N 0 200,H -120 280,H 120 280,H 0 90","0-1 0-2 3-4 3-5 3-6 3-7 8-9 8-10 8-11");
+add("plasma","Sun’s core matter",1e-10,"Too hot for atoms: nuclei and electrons move separately.","Hydrogen nuclei fuse into helium here, releasing energy.","Model, not to scale","Model");
+D.plasma=()=>{glow(0,0,480,"#ffb84daa");cloud(250,450,5,"#6FC3FF",9);for(let i=0;i<26;i++){const u=rnd(i)*800-400,v=rnd(i+40)*800-400;B(u,v,22,22,"#ffb39a","#8e2a1c")}for(const[u,v]of[[-160,0],[180,40]])for(let j=0;j<4;j++)B(u+(j%2)*65,v+(j/2|0)*65,45,45,...(j%3?["#dfe6fb","#4a567e"]:["#ffb39a","#8e2a1c"]));lab("Proton",-160,-180);lab("Helium nucleus",210,-90)};
+NEXT.plasma=[["nuHe",-128,32,90],["proton",180,40,60]];
+// inside planets: [outer radius, colour, label]
+function cut(k,name,m,fact,layers,core,conf="Model"){add(k,name,m,"Cut open. Tap the centre.",fact,"Cutaway, not to exact scale",conf);
+D[k]=()=>{layers.forEach(([q,c])=>B(-90,0,q,q,c[0],c[1]));layers.forEach(([q,c,n],i)=>lab(n,330,-300+i*170,-90+(i<layers.length-1?(q+layers[i+1][0])/2:0),0,28))};NEXT[k]=[[core,-90,0,layers.at(-1)[0]*.8]]}
+const CR=["#b09a80","#5a4a3a"],MA=["#ff8a50","#8a2a10"],OC=["#ffc040","#c05a10"],IC=["#fff6c0","#f0a020"],GA=["#f0d8b0","#a07040"],MH=["#b8b8d8","#4a4a7a"],FZ=["#c8a878","#604830"],BL=["#a8e8f0","#2a7a98"],DP=["#6a90e8","#1a2a70"];
+cut("mercuryIn","Inside Mercury",4.9e6,"Its iron core is huge for its size.",[[330,CR,"Crust"],[315,MA,"Rocky mantle"],[270,OC,"Liquid outer core"],[130,IC,"Solid inner core"]],"metal");
+cut("venusIn","Inside Venus",1.2e7,"Nobody yet knows if its core is solid or liquid.",[[350,CR,"Crust"],[330,MA,"Rocky mantle"],[180,OC,"Iron core"]],"metal");
+cut("earthIn","Inside Earth",1.27e7,"The inner core is solid because the pressure is enormous.",[[350,CR,"Crust"],[335,MA,"Mantle (rock)"],[190,OC,"Liquid outer core"],[70,IC,"Solid inner core"]],"metal","Measured");
+cut("luneIn","Inside the Moon",3.47e6,"It has only a small iron core.",[[330,["#d8d6d0","#66645e"],"Crust"],[300,MA,"Mantle"],[80,OC,"Small iron core"]],"metal");
+cut("marsIn","Inside Mars",6.8e6,"Marsquakes showed a liquid core. Its very centre is still being studied.",[[340,["#ff9d73","#6e2814"],"Crust"],[315,MA,"Rocky mantle"],[170,OC,"Iron-rich core"]],"metal");
+cut("jupiterIn","Inside Jupiter",1.4e8,"Its core seems “fuzzy”: heavy elements mixed with hydrogen.",[[360,GA,"Hydrogen and helium gas"],[300,MH,"Liquid metallic hydrogen"],[150,FZ,"Fuzzy core"]],"rock");
+cut("saturnIn","Inside Saturn",1.16e8,"Ring waves suggest a large, fuzzy core.",[[360,GA,"Hydrogen and helium gas"],[280,MH,"Metallic hydrogen"],[180,FZ,"Fuzzy core"]],"rock");
+cut("uranusIn","Inside Uranus",5.1e7,"Its deep structure is very uncertain.",[[340,BL,"Gas: H, He, methane"],[270,DP,"Icy fluid mantle"],[100,FZ,"Rocky core"]],"rock");
+cut("neptuneIn","Inside Neptune",4.9e7,"Its deep structure is very uncertain.",[[340,DP,"Gas: H, He, methane"],[270,BL,"Icy fluid mantle"],[110,FZ,"Rocky core"]],"rock");
+cut("sunIn","Inside the Sun",1.39e9,"Energy takes many thousands of years to work its way out.",[[360,MA,"Surface"],[340,OC,"Convection zone"],[250,["#ffe070","#e08010"],"Radiative zone"],[110,IC,"Core"]],"plasma","Measured");
+for(const[a,b]of[["uranusIn","ices"],["neptuneIn","ices"]])NEXT[a].push([b,95,0,40]);
+NEXT.jupiterIn.push(["gas",240,0,28]);NEXT.saturnIn.push(["gas",200,0,30]);NEXT.earthIn.push(["rock",180,0,40]);
+for(const k of["mercury","venus","mars","jupiter","saturn","uranus","neptune","sun"])NEXT[k]=[[k+"In",0,0,90]];
+NEXT.lune=[["luneIn",0,0,110]];NEXT.earth=[...NEXT.earth,["earthIn",-30,30,80]];
+// give every remaining dead end a path down
+delete Q.atom;delete Q.core;
+const pair=(a,b)=>[[a,-150,0,70],[b,150,0,70]];
+NEXT.membrane=[["lipid",180,-90,50]];NEXT.wall=[["sugar",0,0,60]];NEXT.vacuole=[["water",0,0,70]];NEXT.bones=[["mineral",0,-330,60],["gcell",0,370,30]];
+NEXT.ocean=[...NEXT.ocean,["water",-280,-270,60]];NEXT.nucleolus=pair("protein","dna");
+for(const k in Q){if(NEXT[k]||k=="quarks"||k=="nquarks")continue;
+NEXT[k]=["mito","rer","ser","ribo","golgi","lyso","perox","centro","cytosk","vesicle","chloro"].includes(k)?pair("protein",["ribo","centro","cytosk"].includes(k)?"water":"lipid"):[["gcell",0,0,60]]}
+
+const cam={z:1,x:0,y:0},PIN={human:[78,22],ocean:[-25,-12],plant:[22,0]};
+let spin=-20,spinGoal=null,pending=null;
+NEXT.earth=()=>[...Object.entries(PIN).map(([id,[lo,la]])=>{const a=(lo+spin)*.01745,b=la*.01745,off=Math.cos(a)<.2;return[id,Math.cos(b)*Math.sin(a)*330,-Math.sin(b)*330,34,off,off]}),["earthIn",0,70,60]];
+D.earth=()=>iss(385,()=>globe(330,spin));
+const FISH=()=>[Math.sin(T*.4)*90,40+Math.sin(T*.7)*25];
+NEXT.ocean=()=>[["fish",...FISH(),100],["water",-280,-270,60]];
+const sea=D.ocean;D.ocean=()=>{sea();const[a,b]=FISH();x.save();x.translate(a,b);x.scale(.32,.32);D.fish();x.restore();
+for(let i=0;i<60;i++)B(rnd(i)*900-450,400+rnd(i+1)*70,rnd(i+2)*24+8,rnd(i+2)*16+6,"#c8b490","#5a4a38");
+for(const[u,v]of[[-300,-120],[320,-200]]){B(u,v,55,38,"#ffc8f0cc","#a040a0aa");for(let j=-2;j<3;j++)L([[u+j*18,v+25],[u+j*18+Math.sin(T*2+j)*14,v+80],[u+j*18,v+130]],"#ffc8f099",4)}};
+
+// human hub: [scene, window x, window y, body spot x, body spot y, colour]
+const HUB=[["nerves",-370,-330,-12,-315,"#ffd84d"],["muscles",-370,-110,-135,-60,"#ff8a8a"],["organs",-370,110,-25,35,"#FFB86B"],["skeleton",-370,330,-63,250,"#eee6d2"],
+["more",370,-330,28,-270,"#B9A0FF"],["blood",370,-110,25,-80,"#6FC3FF"],["skin",370,110,182,108,"#f2c09a"],["repro",370,330,0,105,"#ff8fb1"]];
+FIG=D.human;D.human=()=>{FIG();HUB.forEach(([k,a,b,u,v,col])=>{const l=Math.hypot(a-u,b-v);L([[u,v],[a-(a-u)/l*85,b-(b-v)/l*85]],col,3);E(u,v,11,11,col);E(u,v,5,5,"#0B1020");E(a,b,85,85,"#1b2442");
+clip0(a,b,82,()=>{x.translate(a,b);x.scale(.16,.16);const keep=labs0;labs0=1;if(k=="more"){B(0,0,330,330,"#fff","#b8b0a8");E(0,0,170,170,"#3a8a70");E(0,0,80,80,"#111");E(-50,-50,35,35,"#fff")}else if(k=="repro"){B(-150,0,190,190,"#ff9ac0","#8a2a58");B(150,0,190,190,"#9ac4ff","#2a508a")}else D[k]();labs0=keep})})};
+function clip0(a,b,q,fn){x.save();x.beginPath();x.arc(a,b,q,0,TAU);x.clip();fn();x.restore()}
+NEXT.human=HUB.map(([k,a,b])=>[k,a,b,85]);Q.more[0]="Senses and glands";Q.human[5]="Each window links to where that system is in your body.";
+
+// ISS close-up
+const ISSP=()=>{const a=(T*1.2)%TAU,u=-Math.cos(a)*385,v=Math.sin(a)*135;return[u*.921+v*.389,-u*.389+v*.921,Math.sin(a)<0&&Math.hypot(u,v)<340]};
+inner("iss","International Space Station",109,"A laboratory where astronauts live, about 400 km up.","It circles Earth about every 93 minutes. Crews have lived aboard since 2000.",()=>{
+L([[-440,0],[440,0]],"#b8bcc8",26);for(const u of[-370,-260,260,370])for(const k of[-1,1]){x.fillStyle="#b07a28";x.fillRect(u-45,k>0?40:-300,90,260);for(let y=0;y<260;y+=26)L([[u-45,(k>0?40:-300)+y],[u+45,(k>0?40:-300)+y]],"#4a3008",3);L([[u,0],[u,k*300]],"#ddd",6)}
+for(const u of[-130,130]){x.fillStyle="#f0f0f4";x.fillRect(u-32,30,64,170)}
+L([[0,-200],[0,230]],"#e8e8ee",72);L([[-120,100],[120,100]],"#d8d8e0",60);L([[-90,-130],[90,-130]],"#cfd2dc",56);for(const v of[-200,-60,30,170])L([[-40,v],[40,v]],"#777f94",8);B(0,265,38,32,"#bfe8ff","#2a5a80");L([[0,-240],[0,-330]],"#8a8f9a",40);
+labs([["Solar arrays",-300,-370,-330,-250],["Truss (backbone)",300,-60,200,0],["Radiators",250,260,135,150],["Lab and living modules",-230,200,-20,160],["Cupola window",180,350,10,270],["Docked spacecraft",190,-330,15,-290]])});
+NEXT.iss=[["atSi",-370,-170,40]];
+const ear=NEXT.earth;NEXT.earth=()=>{const[a,b,off]=ISSP();return[...ear(),["iss",a,b,36,off,off]]};
+// satellites circle the one Earth: [orbit radius, tilt, flatness, speed, start, name]
+const SATS=[...Array(70).keys()].map(i=>[343+rnd(i)*22,rnd(i+1)*3.14,.15+rnd(i+2)*.75,.5+rnd(i+3)*.4,rnd(i+4)*TAU]);
+SATS.push([405,.5,.45,.7,2,"Hubble"],[440,-.9,.35,.3,4,"GPS"],[455,1,.3,.25,1,"NavIC"],[475,0,.12,.08,5.6,"INSAT"]);
+const eDraw=D.earth;D.earth=()=>{eDraw();SATS.forEach(([R,tl,fl,sp,a0,n])=>{const a=a0+T*sp,u=Math.cos(a)*R,v=Math.sin(a)*R*fl,px=u*Math.cos(tl)-v*Math.sin(tl),py=u*Math.sin(tl)+v*Math.cos(tl);if(Math.sin(a)<0&&Math.hypot(px,py)<330)return;
+if(n){L([[px-13,py],[px+13,py]],"#d9a640",7);E(px,py,6,6,"#fff");txt(n,px,py-12,18)}else E(px,py,3,3,"#dff0ff")})};
+Q.earth[6]="About 71% of its surface is water. About 17,000 working satellites circled it in late 2026. Only a few are drawn.";
+// moons: name, diameter km, colour, material
+const MOONS={mars:"Phobos 22 #9a8878 rock,Deimos 12 #b0a090 rock",jupiter:"Io 3643 #e8d050 rock,Europa 3122 #e8ddc8 ices,Ganymede 5268 #a89c8c ices,Callisto 4821 #7a6a5a ices",saturn:"Mimas 396 #c8c8c8 ices,Enceladus 504 #f4f8ff ices,Tethys 1062 #dde0e4 ices,Dione 1123 #c8ccd0 ices,Rhea 1527 #b8bcc0 ices,Titan 5150 #e0a848 ices,Iapetus 1469 #8a7a68 ices",uranus:"Miranda 472 #c8ccd4 ices,Ariel 1158 #d8dce0 ices,Umbriel 1169 #707880 ices,Titania 1577 #b8b0a8 ices,Oberon 1523 #a09088 ices",neptune:"Triton 2707 #e8c8c0 ices,Proteus 420 #807870 rock,Nereid 340 #a0a8b0 ices"};
+const COUNT={mercury:"It has no moons.",venus:"It has no moons.",mars:"It has 2 moons.",jupiter:"About 115 known moons (mid-2026). The four largest are shown.",saturn:"About 293 known moons (mid-2026). Seven big ones are shown.",uranus:"29 known moons. Five big ones are shown.",neptune:"16 known moons. Three are shown."};
+const NOTE={Io:"It has hundreds of active volcanoes.",Europa:"An ocean probably lies under its ice.",Ganymede:"It is the largest moon, wider than Mercury.",Titan:"It has a thick atmosphere and methane lakes.",Enceladus:"It sprays water ice into space.",Triton:"It orbits backwards."};
+for(const k in COUNT){Q[k][6]=COUNT[k];const list=(MOONS[k]||"").split(",").filter(Boolean).map(v=>v.split(" "));
+list.forEach(([n,d,col,mat])=>{const id=n.toLowerCase();add(id,n,d*1e3,"A moon of "+Q[k][0]+".",NOTE[n]||"It is held in orbit by gravity.","Illustration","Measured");
+D[id]=()=>{B(0,0,340,340,col,"#2a2624");clip(340,340,()=>{for(let i=0;i<90;i++){const a=rnd(i+d*1)*680-340,b=rnd(i+9)*680-340,q=Math.pow(rnd(i+3),4)*50+5;E(a,b,q,q,"#00000033");E(a+q*.15,b+q*.15,q*.7,q*.7,"#ffffff2a")}})};NEXT[id]=[[mat,0,0,90]]});
+const pos=()=>list.map((m,i)=>{const R=240+i*(230/Math.max(1,list.length-1)),a=i*2.4+T*.5/(1+i*.4);return[m[0].toLowerCase(),Math.cos(a)*R,Math.sin(a)*R*.75,14+Math.sqrt(m[1])/5]});
+const big=D[k];D[k]=()=>{x.save();x.scale(.52,.52);big();x.restore();pos().forEach(([id,a,b,r])=>{x.save();x.translate(a,b);x.scale(r/340,r/340);const keep=labs0;D[id]();labs0=keep;x.restore()});
+const craft={mars:"MRO orbiter",jupiter:"Juno probe"}[k];if(craft){const a=T*1.3,u=Math.cos(a)*205,v=Math.sin(a)*90;L([[u-22,v],[u+22,v]],"#d9a640",9);E(u,v,8,8,"#fff");txt(craft,u,v-18,18)}};
+NEXT[k]=()=>[[k+"In",0,0,70],...pos()]}
+// other celestial bodies
+function body2(k,name,m,fact,mat,draw){add(k,name,m,"A body in space.",fact,"Illustration","Measured");D[k]=draw;if(mat)NEXT[k]=[[mat,0,0,80]]}
+const lumpy=(c,d)=>{P2([[-300,-80],[-150,-270],[130,-240],[320,-40],[220,220],[-60,260],[-280,170]],c,d,8);cloud(40,210,22,"#00000033")};
+body2("ceres","Ceres",9.4e5,"The largest object in the asteroid belt, and a dwarf planet.","rock",()=>{B(0,0,330,330,"#a8a49c","#35332f");cloud(60,290,20,"#00000033");glow(60,-40,30,"#ffffffee")});
+body2("pluto","Pluto",2.38e6,"A dwarf planet with a heart-shaped icy plain.","ices",()=>{B(0,0,330,330,"#e0c0a0","#4a3028");P2([[0,150],[-170,-10],[-90,-130],[0,-50],[90,-130],[170,-10]],"#fff4e4")});
+body2("comet","Comet",1.1e4,"Ice and dust. Near the Sun it grows long tails.","ices",()=>{for(let i=0;i<500;i++){const u=Math.pow(rnd(i),1.5)*800;E(-250+u,u*-.45+(rnd(i+1)-.5)*u*.3,5,5,i%2?"#8fd8ff77":"#ffe8b066")}glow(-250,0,140,"#dff6ffcc");B(-250,0,60,50,"#8a8078","#201c18")});
+body2("nebula","Nebula",3e16,"A cloud of gas and dust where stars can form.","gas",()=>{for(let i=0;i<60;i++)glow(rnd(i)*640-320,rnd(i+1)*520-260,60+rnd(i+2)*110,["#ff6fa055","#6fc3ff55","#b9a0ff55"][i%3]);cloud(130,400,3,"#fff")});
+body2("neutronstar","Neutron star",2e4,"A crushed star core, only about 20 km wide.","neutron",()=>{for(const k of[-1,1])L([[0,0],[k*220,k*-420]],"#8fd8ff99",45);glow(0,0,260,"#b8d8ffcc");B(0,0,120,120,"#fff","#4a78d0")});
+body2("blackhole","Black hole",null,"Gravity so strong that light cannot escape. What is inside is unknown.",null,()=>{for(let i=0;i<30;i++){x.beginPath();x.ellipse(0,0,180+i*9,(180+i*9)*.3,-.2,0,TAU);x.strokeStyle=i<10?"#fff0b0aa":"#ff8a3066";x.lineWidth=7;x.stroke()}E(0,0,130,130,"#000");x.beginPath();x.arc(0,0,140,3.3,6);x.strokeStyle="#ffd080";x.lineWidth=14;x.stroke()});
+const sol=NEXT.solar;NEXT.solar=()=>[...sol(),["ceres",...[Math.cos(.8+T*.1)*222,Math.sin(.8+T*.1)*222],14],["pluto",-350,340,20],["comet",340,-350,30]];
+const sd=D.solar;D.solar=()=>{sd();cloud(220,1,2,"#000");for(let i=0;i<260;i++){const a=rnd(i)*TAU+T*.08,d=215+rnd(i+2)*18;E(Math.cos(a)*d,Math.sin(a)*d,2,2,"#b0a89088")}
+B(Math.cos(.8+T*.1)*222,Math.sin(.8+T*.1)*222,7,7,"#ccc","#555");B(-350,340,10,10,"#e0c0a0","#4a3028");L([[340,-350],[385,-385]],"#8fd8ff",6);E(340,-350,7,7,"#fff");[["Ceres",Math.cos(.8+T*.1)*222,Math.sin(.8+T*.1)*222],["Pluto",-350,340],["Comet",340,-350]].forEach(([n,a,b])=>txt(n,a,b+30,18))};
+NEXT.stars=[...NEXT.stars,["nebula",-280,-230,70],["neutronstar",290,-270,30],["blackhole",-270,260,55]];
+const st=D.stars;D.stars=()=>{st();for(const[id,a,b,r]of NEXT.stars.slice(1)){x.save();x.translate(a,b);x.scale(r/420,r/420);D[id]();x.restore()}};
 const kids=k=>typeof NEXT[k]=="function"?NEXT[k]():NEXT[k]||[];
-const LIVE=new Set(["atH","atC","atN","atO","atP","moon","earth","solar","sun","heart","lungs","atom","neuron","ocean","fish",...PL.map(c=>c[0])]);
+const LIVE=new Set(["atH","atC","atN","atO","atP","atHe","atMg","atSi","atCa","atFe","moon","earth","solar","sun","heart","lungs","atom","neuron","ocean","fish",...PL.map(c=>c[0])]);
+
+let paused=false;
+// moving particles along a path
+function flow(p,n,col,q=7,v=.25){const L2=p.length-1;for(let i=0;i<n;i++){const u=((i/n+T*v)%1)*L2,j=Math.floor(u),f=u-j;E(p[j][0]+(p[j+1][0]-p[j][0])*f,p[j][1]+(p[j+1][1]-p[j][1])*f,q,q,col)}}
+const twinkle=(n,R)=>()=>{for(let i=0;i<n;i++){const k=.5+.5*Math.sin(T*3+i*7);E(rnd(i+11)*2*R-R,rnd(i+77)*2*R-R,1+k*3,1+k*3,"#ffffffcc")}};
+const FX={universe:twinkle(60,330),web:()=>{for(let i=0;i<14;i++)flow([[rnd(i)*800-400,rnd(i+9)*800-400],[60,40]],3,"#ffe8b0",4,.08)},flow:()=>{for(let i=0;i<12;i++){const a=i*.52;flow([[Math.cos(a)*430,Math.sin(a)*430],[-60,-20]],5,"#bfe8ff",4,.1)}},group:twinkle(50,450),galaxy:twinkle(90,330),stars:twinkle(80,450),
+blood:()=>{for(const k of[-1,1]){flow([[9,-270],[9,-140],[k*92,-118],[k*150,-25],[k*180,110]],9,"#ffb0b8",6);flow([[k*72,400],[k*62,250],[k*52,135],[-9,90],[-9,-270]],12,"#a8c0ff",6,.18)}},
+nerves:()=>{for(const k of[-1,1]){flow([[0,-285],[0,-140],[k*95,-120],[k*150,-25],[k*185,110]],3,"#fff",7,.7);flow([[0,-285],[0,70],[k*62,250],[k*72,400]],3,"#fff",7,.6)}},
+alveoli:()=>{flow([[-60,-430],[-20,-200],[0,-60]],6,"#bfe8ff",9);for(let i=0;i<8;i++){const a=i*.8;flow([[Math.cos(a)*240,Math.sin(a)*200+80],[Math.cos(a+1)*250,Math.sin(a+1)*210+80]],3,"#ff4d5e",9,.3)}},
+gut:()=>{const p=[];for(let i=0;i<=140;i+=4)p.push([Math.sin(i*.55)*190+rnd(i)*30,-180+i*2.8]);flow(p,9,"#c98a30",13,.04)},
+villi:()=>{for(const u of[-250,0,250]){flow([[u-35,270],[u-30,-150],[u,-190],[u+30,-150],[u+35,270]],9,"#ffd0d0",6,.15);for(let i=0;i<5;i++)E(u-110+rnd(i+u)*30,((T*60+i*90)%450)-220,6,6,"#ffe27a")}},
+nephron:()=>flow([[-130,-200],[-60,-290],[0,-150],[60,-270],[60,-100],[-40,-60],[-30,300],[20,370],[70,300],[80,-40],[80,30],[180,-200],[290,-260],[320,400]],24,"#fff27a",7,.07),
+lobule:()=>{for(let i=0;i<30;i++){const a=i*.2094;flow([[Math.cos(a)*290,Math.sin(a)*290],[Math.cos(a)*55,Math.sin(a)*55]],3,"#fff0f0",5,.2)}},
+ear:()=>{for(let i=0;i<3;i++){const u=(T*.6+i/3)%1;x.beginPath();x.arc(-430+u*400,20,40+u*30,-.8,.8);x.strokeStyle="#8fd8ff";x.lineWidth=5;x.stroke()}},
+eye:()=>{for(const v of[-60,0,60])flow([[-470,v*2],[-290,v],[-190,v*.7],[285,-v*.6]],5,"#ffe27a",6,.3)},
+sun:()=>{for(let i=0;i<6;i++){const a=i*1.05+T*.08,k=1+.5*Math.sin(T+i*2);x.beginPath();x.arc(Math.cos(a)*360,Math.sin(a)*360,45*k,a-1.9,a+1.9);x.strokeStyle="#ffb030cc";x.lineWidth=12;x.stroke()}},
+mito:()=>{for(let i=0;i<14;i++)E(Math.sin(T+i*5)*300,Math.cos(T*1.3+i*3)*150,9,9,"#fff27a")}};
+FX.heartIn=()=>{const b=[[-60,-360],[-150,-60],[-150,20],[-110,180]];flow(b,6,"#cfe0ff",10,.45);flow([[150,-60],[135,10],[130,170],[50,-60],[60,-320],[190,-330]],10,"#ffd0d4",10,.45)};
+// gentle drifting for molecules, organelles and nuclei
+const SWAY=new Set(["water","protein","lipid","sugar","mineral","rock","metal","gas","ices","rer","ser","golgi","lyso","perox","centro","vesicle","chloro","nucleus","nucleolus","nuC","nuN","nuO","nuP","nuHe","nuMg","nuSi","nuCa","nuFe","proton","neutron","quarks","nquarks","membrane","ribo"]);
+const BEAT=new Set(["tissue","cell","alveoli","stomachIn","bladder"]);
+// living cells: organelles drift and the rings follow them
+const G0=NEXT.gcell;NEXT.gcell=()=>G0.map((e,i)=>i<3?e:[e[0],e[1]+Math.sin(T+i)*12,e[2]+Math.cos(T*.8+i*2)*12,e[3]]);
+D.gcell=()=>{B(0,0,400,360,"#f7b9c4","#9a4560");E(0,0,375,335,"#e58ba055");for(let i=0;i<10;i++){const a=i*.63;flow([[0,-40],[Math.cos(a)*350,Math.sin(a)*310]],2,"#ffe8a0",8,.09)}B(-20,0,120,110,"#b98ad6","#44205e");E(10+Math.sin(T)*5,-20,28,26,"#2a0f3c");NEXT.gcell().slice(2).forEach(([k,a,b,q])=>{x.save();x.translate(a,b);x.scale(q/420,q/420);PL2[k]();x.restore()})};
+const stream=i=>{const a=i*.45+T*.18;return[Math.cos(a)*320,Math.sin(a)*235,a]};
+D.pcell=()=>{x.fillStyle="#3f7f3a";x.fillRect(-420,-330,840,660);x.fillStyle="#c9eda0";x.fillRect(-390,-300,780,600);B(70,0,230+Math.sin(T)*6,190,"#dff6ff","#8cc4dc");for(let i=0;i<14;i++){const[u,v,a]=stream(i);B(u,v,48,28,"#8fe05a","#1f6b1c",a+1.57);for(let j=-1;j<2;j++)L([[u+j*14,v-12],[u+j*14,v+12]],"#17500f",7)}B(-220,-20,80,80,"#b98ad6","#44205e")};
+NEXT.pcell=()=>{const[u,v]=stream(0);return[["dna",-220,-20,55],["chloro",u,v,50],["vacuole",70,0,150],["wall",-405,0,30]]};
+["gcell","pcell","dna"].forEach(k=>LIVE.add(k));
+D.dna=()=>{const pr={A:"T",T:"A",G:"C",C:"G"},col={A:"#5FE0B0",T:"#ff8fb1",G:"#FFB86B",C:"#6FC3FF"};for(let y=-450,i=0;y<=450;y+=60,i++){const w=Math.sin(y/130+T*.8),a=w*200,l="ATGCGTACCAGTTAGC"[i];L([[a,y],[0,y]],col[l],30);L([[0,y],[-a,y]],col[pr[l]],30);B(a,y,30,30,"#e4d8ff","#5a3fb0");B(-a,y,30,30,"#cfeaff","#1f6aa8");if(Math.abs(a)>70){txt(l,a*.45,y+11,30,"#0B1020");txt(pr[l],-a*.45,y+11,30,"#0B1020")}}};
+function show(k){x.save();if(SWAY.has(k))x.rotate(Math.sin(T*1.3)*.03);if(BEAT.has(k)){const q=1+Math.sin(T*(k=="alveoli"?1.5:4))*.018;x.scale(q,q)}show0(k);if(FX[k])FX[k]();x.restore()}
+// jump anywhere, tour, read aloud, pause
+function goTo(id){const seen=new Set(["multi"]),list=[["multi"]];for(const p of list){const k=p.at(-1);if(k==id){reset();kid=null;cur=id;stack=p.slice(0,-1);ENT=[];card();return}for(const e of kids(k))if(!seen.has(e[0])){seen.add(e[0]);list.push([...p,e[0]])}}}
+const names=Object.keys(Q).filter(k=>k!="atom"&&k!="core");
+for(const k of names){const o=document.createElement("option");o.value=Q[k][0];$("all").append(o)}
+$("find").onchange=e=>{const k=names.find(n=>Q[n][0].toLowerCase()==e.target.value.toLowerCase());if(k){tour=0;goTo(k);e.target.value=""}};
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Play":"Pause";dirty=1};
+$("say").onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance([0,5,6].map(i=>Q[cur][i]).join(". ")))};
+const TOUR=["human","organs","heart","heartIn","tissue","cell","nucleus","karyo","chrom","dna","chem","atC","nuC","proton","quarks"];let tour=0;
+const step=i=>{if(tour!==i.id)return;const k=TOUR[i.n];if(!k){tour=0;return}const e=kids(cur).find(q=>q[0]==k);if(e&&!kid){reset();enter(k,e)}else goTo(k);i.n++;setTimeout(()=>step(i),5000)};
+$("tour").onclick=()=>{tour++;goTo("human");const i={id:tour,n:1};setTimeout(()=>step(i),3000)};
 const HOME=["multi","universe","web","flow","group","galaxy","stars","solar","moon","earth"];
 let cur="human",stack=[...HOME],kid=null,F=0,goal=0,mouse=null,last=0,dirty=1;
 const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
-function show(k){if(LIVE.has(k)){D[k]();return}let o=cache[k];if(!o){o=cache[k]=document.createElement("canvas");o.width=o.height=1600;const keep=x;x=o.getContext("2d");x.translate(800,800);x.scale(1.45,1.45);D[k]();x=keep;const ks=Object.keys(cache);if(ks.length>7)delete cache[ks[0]]}x.drawImage(o,-552,-552,1104,1104)}
+function show0(k){if(LIVE.has(k)||(!kid&&cam.z>1.3)){D[k]();return}let o=cache[k];if(!o){o=cache[k]=document.createElement("canvas");o.width=o.height=1600;const keep=x;x=o.getContext("2d");x.translate(800,800);x.scale(1.45,1.45);D[k]();x=keep;const ks=Object.keys(cache);if(ks.length>7)delete cache[ks[0]]}x.drawImage(o,-552,-552,1104,1104)}
 function draw(){const k=Math.min(W,h)/1000;x.clearRect(0,0,W,h);x.save();x.translate(W/2,h/2);x.scale(k,k);
-if(!kid){show(cur);kids(cur).forEach(([id,a,b,r,hide])=>{if(hide)return;x.beginPath();x.arc(a,b,r,0,TAU);x.strokeStyle="#FFB86B";x.lineWidth=2/k;x.setLineDash([6/k,5/k]);x.stroke();x.setLineDash([]);if(cur!="solar"&&cur!="chem"&&!cur.startsWith("nu"))txt(Q[id][0],a,b-r-5/k,13/k,"#FFD7A8")})}
-else{const[,a,b,r]=KE,s=r/500,Z=Math.pow(1/s,F),u=(1-1/Z)/(1-s);x.scale(Z,Z);x.translate(-a*u,-b*u);
+if(!kid){x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);show(cur);const q=k*cam.z;kids(cur).forEach(([id,a,b,r,hide])=>{if(hide)return;x.beginPath();x.arc(a,b,r,0,TAU);x.strokeStyle="#FFB86B";x.lineWidth=2/q;x.setLineDash([6/q,5/q]);x.stroke();x.setLineDash([]);if(cur!="solar"&&cur!="chem"&&!cur.startsWith("nu"))txt(Q[id][0],a,b-r-5/q,13/q,"#FFD7A8")})}
+else{const[,a,b,r]=KE,s=r/500,Z=cam.z*Math.pow(1/s/cam.z,F),dn=1/cam.z-s,u=Math.abs(dn)<1e-6?F:(1/cam.z-1/Z)/dn;x.scale(Z,Z);x.translate(-cam.x-(a-cam.x)*u,-cam.y-(b-cam.y)*u);
 x.save();x.globalAlpha=1-ease((F-.55)/.45);show(cur);x.restore();x.translate(a,b);x.scale(s,s);x.globalAlpha=ease((F-.1)/.65);E(0,0,620,620,rad(0,0,620,["#0B1020","#0B1020","#0B102000"]));show(kid)}
 x.restore()}
 const sci=m=>{if(!m)return"Size not measured";const e=Math.floor(Math.log10(m));return"About "+(m/10**e).toFixed(1)+" × 10"+String(e).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)])+" m"};
 function btn(box,label,fn){const b=document.createElement("button");b.textContent=label;b.onclick=fn;box.append(b)}
 function card(){const d=Q[cur];$("n").textContent=d[0];$("s").textContent=sci(d[1]);$("l").textContent=d[5];$("f").textContent=d[6];$("k").textContent=d[3]+". How sure: "+d[4]+"."+(cur.startsWith("at")?" Orbit tracks are an old teaching model. Real electrons spread out like a cloud and do not circle like planets.":"")+(["solar","moon","earth"].includes(cur)?" Sizes, distances and speeds are not to scale.":"");c.setAttribute("aria-label",d[0]+". "+d[5]);
 const g=$("go");g.textContent="";kids(cur).filter((e,i,l)=>l.findIndex(q=>q[0]==e[0])==i).forEach(e=>btn(g,"Zoom: "+Q[e[0]][0],()=>enter(e[0])));if(stack.length)btn(g,"Back to "+Q[stack.at(-1)][0],back);
-$("note").textContent=kids(cur).length?"Tap a ring to zoom in":"This is the end of this path"}
-let KE,ENT=[];function enter(id,e){if(kid)return;KE=e||kids(cur).find(q=>q[0]==id);kid=id;F=0;goal=1;if(still.matches)F=1;dirty=1}
-function back(){if(!kid){if(!stack.length)return;kid=cur;cur=stack.pop();const o=ENT[stack.length];KE=!LIVE.has(cur)&&o&&o[0]==kid?o:kids(cur).find(q=>q[0]==kid);F=still.matches?0:1}goal=0;dirty=1}
-function near(){const l=kids(cur);if(!mouse)return l[0];const k=Math.min(W,h)/1000,d=e=>Math.hypot((mouse[0]-W/2)/k-e[1],(mouse[1]-h/2)/k-e[2]);return[...l].sort((a,b)=>d(a)-d(b))[0]}
-function nudge(v){if(v>0){if(!kid){const e=near();if(!e)return;enter(e[0],e)}goal=1}else{back();goal=0}if(kid&&!still.matches)F=Math.max(0,Math.min(1,F+v));dirty=1}
+$("note").textContent=kids(cur).length?cur=="earth"?"Earth turns by itself. Drag to turn it, or zoom on a ring":"Scroll or pinch to zoom, drag to move, tap a ring to dive":"This is the end of this path"}
+let KE,ENT=[];function enter(id,e){if(kid)return;if(cur=="earth"&&PIN[id]&&Math.abs(((-PIN[id][0]-spin)%360+540)%360-180)>40){spinGoal=spin+((-PIN[id][0]-spin)%360+540)%360-180;pending=id;return}if(cur=="earth")e=kids(cur).find(q=>q[0]==id);KE=e||kids(cur).find(q=>q[0]==id);kid=id;F=0;goal=1;if(still.matches)F=1;dirty=1}
+function back(){if(!kid){if(!stack.length)return;kid=cur;cur=stack.pop();if(cur=="earth"&&PIN[kid])spin=-PIN[kid][0];cam.z=1;cam.x=cam.y=0;const o=ENT[stack.length];KE=!LIVE.has(cur)&&o&&o[0]==kid?o:kids(cur).find(q=>q[0]==kid);F=still.matches?0:1}goal=0;dirty=1}
+const view=()=>Math.min(W,h)/1000,world=m=>[cam.x+(m[0]-W/2)/(view()*cam.z),cam.y+(m[1]-h/2)/(view()*cam.z)];
+function near(){const l=kids(cur).filter(e=>!e[5]);if(!mouse)return l[0];const[u,v]=world(mouse),d=e=>Math.hypot(u-e[1],v-e[2])-e[3];return l.sort((a,b)=>d(a)-d(b))[0]}
+function zoomAt(m,f){if(kid){if(f<1)goal=0;return}if(f<1&&cam.z<=1.001){back();return}
+const[u,v]=world(m),z=Math.max(1,Math.min(10,cam.z*f)),k=view()*z,lim=v=>Math.max(-500,Math.min(500,v));cam.x=z==1?0:lim(u-(m[0]-W/2)/k);cam.y=z==1?0:lim(v-(m[1]-h/2)/k);cam.z=z;dirty=1;
+if(f>1){mouse=m;const e=near();if(e){const[p,q]=world(m);if(e[3]*z>280&&Math.hypot(p-e[1],q-e[2])<e[3]*1.4)enter(e[0],e)}}}
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
-if(kid){F+=(goal?1:-1)*dt*.75;if(F>=1&&goal){ENT[stack.length]=KE;stack.push(cur);cur=kid;kid=null;F=0;card()}else if(F<=0&&!goal){kid=null;F=0;card()}dirty=1}else if(!still.matches)T+=dt;
-if(dirty||(!kid&&!still.matches&&LIVE.has(cur))){draw();dirty=0}requestAnimationFrame(frame)}
-$("in").onclick=()=>{mouse=null;const e=near();if(e)enter(e[0],e)};$("out").onclick=back;$("home").onclick=()=>{cur="human";stack=[...HOME];ENT=[];kid=null;dirty=1;card()};
+if(kid){F+=(goal?1:-1)*dt*.75;if(F>=1&&goal){ENT[stack.length]=KE;stack.push(cur);cur=kid;kid=null;F=0;cam.z=1;cam.x=cam.y=0;card()}else if(F<=0&&!goal){kid=null;F=0;card()}dirty=1}else if(!still.matches&&!paused&&cam.z<1.05)T+=dt;
+if((cur=="earth"||cur=="moon")&&!kid&&cam.z<1.05&&!pts.size&&spinGoal==null&&!still.matches&&!paused){spin=(spin+dt*7)%360;dirty=1}
+if(spinGoal!=null){spin+=(spinGoal-spin)*Math.min(1,dt*5);dirty=1;if(Math.abs(spinGoal-spin)<1){spin=spinGoal;spinGoal=null;const id=pending;pending=null;if(id&&cur=="earth")enter(id)}}
+if(dirty||(!still.matches&&!paused&&(cam.z<=1.3||LIVE.has(cur)))){draw();dirty=0}requestAnimationFrame(frame)}
+const reset=()=>{cam.z=1;cam.x=cam.y=0;spinGoal=pending=null;dirty=1};
+const screen=e=>[W/2+(e[1]-cam.x)*view()*cam.z,h/2+(e[2]-cam.y)*view()*cam.z];
+$("in").onclick=()=>{mouse=null;const e=near();if(!e){zoomAt([W/2,h/2],1.5);return}if(e[3]*cam.z>180)enter(e[0],e);else zoomAt(screen(e),1.7)};
+$("out").onclick=()=>zoomAt([W/2,h/2],1/1.7);$("home").onclick=()=>{cur="human";stack=[...HOME];ENT=[];kid=null;reset();card()};
 const at=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-c.addEventListener("wheel",e=>{e.preventDefault();mouse=at(e);const d=e.deltaY*(e.deltaMode?16:1)*(e.ctrlKey?5:1);nudge(-Math.max(-60,Math.min(60,d))/500)},{passive:false});
-const pts=new Map;let gap=0,moved=false;
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);moved=pts.size>1;gap=0};
-c.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size===2){const[a,b]=[...pts.values()],g=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);mouse=at({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2});if(gap)nudge((g-gap)/250);gap=g}};
-c.onpointerup=e=>{pts.delete(e.pointerId);gap=0;if(moved||kid)return;mouse=at(e);const t=near(),k=Math.min(W,h)/1000;if(t&&Math.hypot((mouse[0]-W/2)/k-t[1],(mouse[1]-h/2)/k-t[2])<Math.max(t[3],30/k))enter(t[0],t)};c.onpointercancel=e=>pts.delete(e.pointerId);
-addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey)return;if(e.key=="+"||e.key=="=")$("in").click();else if(e.key=="-")back();else if(e.key.toLowerCase()=="h")$("home").click()});
+c.addEventListener("wheel",e=>{e.preventDefault();const d=e.deltaY*(e.deltaMode?16:1)*(e.ctrlKey?5:1);zoomAt(at(e),Math.exp(-Math.max(-60,Math.min(60,d))/300))},{passive:false});
+const pts=new Map;let gap=0,travel=0,multi=false;
+c.onpointerdown=e=>{tour=0;c.setPointerCapture(e.pointerId);if(!pts.size){travel=0;multi=false}pts.set(e.pointerId,at(e));multi=multi||pts.size>1;gap=0};
+c.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const n=at(e);pts.set(e.pointerId,n);const dx=n[0]-o[0],dy=n[1]-o[1];travel+=Math.abs(dx)+Math.abs(dy);if(kid)return;
+if(pts.size==2){const[a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoomAt([(a[0]+b[0])/2,(a[1]+b[1])/2],g/gap);gap=g}
+else if(cur=="earth"&&cam.z<1.05){spinGoal=pending=null;spin+=dx*.4;dirty=1}else if(cam.z>1){const k=view()*cam.z;cam.x=Math.max(-500,Math.min(500,cam.x-dx/k));cam.y=Math.max(-500,Math.min(500,cam.y-dy/k));dirty=1}};
+c.onpointerup=e=>{pts.delete(e.pointerId);gap=0;if(multi||travel>8||kid)return;mouse=at(e);const t=near();if(!t)return;const[u,v]=world(mouse);if(Math.hypot(u-t[1],v-t[2])<Math.max(t[3],30/(view()*cam.z)))enter(t[0],t)};c.onpointercancel=e=>pts.delete(e.pointerId);
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.target.tagName=="INPUT")return;if(e.key=="+"||e.key=="=")$("in").click();else if(e.key=="-")back();else if(e.key.toLowerCase()=="h")$("home").click()});
 new ResizeObserver(()=>{const r=Math.min(2,devicePixelRatio||1);W=c.clientWidth;h=c.clientHeight;c.width=W*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);dirty=1}).observe(c);
 W=h=1;card();requestAnimationFrame(frame);
 </script></body></html>
